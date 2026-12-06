@@ -1,12 +1,12 @@
 # 02 — Container fundamentals | मूल अवधारणाएँ
 
-> **Simple words:** Image cake की recipe जैसा template है। Container उसी recipe
-> से बना cake नहीं, बल्कि उससे चल रहा app है—एक template से कई containers बन
-> सकते हैं.
+> **Simple words:** Image app चलाने के लिए packed kit जैसा है। Container उस kit
+> से शुरू हुआ running process है। एक image से कई containers शुरू किए जा सकते हैं.
 
-**Professional English:** A container is an isolated process created from an
-image with runtime configuration. It shares the host kernel, so it is not a
-virtual machine or a complete security boundary.
+**Professional English:** An image is a read-only, layered package. A container
+is an isolated process started from an image with runtime configuration and a
+writable layer. Containers share the host kernel, so they are not virtual
+machines or complete security boundaries.
 
 ![Image template और उससे चलती container का सरल चित्र](../Snaps/image-and-container.svg)
 
@@ -45,32 +45,56 @@ daemon/socket पर अधिकार रखने वाला user host प�
 | BuildKit | Docker builds चलाता है और build features/cache देता है |
 | Compose | Multi-container application को YAML में model/manage करता है |
 
-## Lab: container के अंदर और host पर
+## Lab: image से container चलाएँ और दोनों पहचानें
+
+यह lab एक web container को केवल host के loopback address पर publish करता है।
+अगर `pathshala-web-demo` नाम पहले से इस्तेमाल हो रहा है, तो कोई दूसरा नाम
+चुनकर नीचे के हर command में वही नाम रखें—किसी अनजान container को हटाएँ नहीं.
 
 ```sh
-docker run -d --name web -p 127.0.0.1:8080:80 nginx:alpine
-docker ps
-docker inspect web
-docker logs web
-docker stop web
-docker rm web
+docker run --detach --name pathshala-web-demo \
+  --publish 127.0.0.1:8080:80 nginx:alpine
+docker ps --filter name=pathshala-web-demo
+docker inspect --type=container \
+  --format '{{.Config.Image}}' pathshala-web-demo
+docker logs --tail 10 pathshala-web-demo
 ```
 
+Browser में `http://127.0.0.1:8080` खोलें; Nginx का default welcome page दिखना
+चाहिए। अगर port व्यस्त हो, तो command में `8080` को किसी खाली host port से
+बदलें और browser में भी वही port खोलें. `docker inspect` image reference दिखाता
+है; `docker logs` container process के logs दिखाता है.
+
+अब container रोकें, फिर हटाएँ और image को जाँचें:
+
+```sh
+docker stop pathshala-web-demo
+docker ps --all --filter name=pathshala-web-demo
+docker rm pathshala-web-demo
+docker image inspect nginx:alpine --format '{{.Id}}'
+```
+
+रोकने के बाद container बंद है, लेकिन `docker ps --all` में मौजूद रहता है।
+`docker rm` container और उसकी writable layer हटाता है; image अलग रहती है।
+आखिरी command image की local ID दिखाता है—ID और अन्य command output Docker
+version तथा platform के अनुसार बदल सकते हैं.
+
 `127.0.0.1` binding port को host loopback पर रखती है; इसे public interface पर
-बदलने से exposure बदल जाएगा। Image tag example है—production में reviewed,
-versioned image और उपयुक्त digest pinning अपनाएँ.
+बदलने से exposure बदल जाएगा। `nginx:alpine` सीखने के लिए tag है—production में
+reviewed image और उपयुक्त digest pinning अपनाएँ.
 
 ### Check your understanding
 
 1. Image और container में क्या अंतर है?
-2. Container delete करने पर writable layer और named volume का क्या होता है?
+2. `docker stop` और `docker rm` में क्या अंतर है?
 3. Docker daemon socket पर access को carefully क्यों control करना चाहिए?
 
-**छोटा अभ्यास:** ऊपर के lab में `docker inspect` से container का image नाम
-ढूँढें और बताएं कि container रुकने के बाद भी image क्यों मौजूद रहती है.
+**छोटा अभ्यास:** `docker inspect` से container का image reference ढूँढें।
+Container हटाने के बाद image की ID फिर देखें और समझाएँ कि दोनों resources
+अलग-अलग क्यों रहते हैं.
 
 ### Official reading
 
-- [Docker architecture](https://docs.docker.com/get-started/docker-overview/)
+- [What is a container?](https://docs.docker.com/learn/content/what-is-a-container/)
 - [Namespaces and cgroups security overview](https://docs.docker.com/engine/security/)
 - [Open Container Initiative](https://opencontainers.org/)
