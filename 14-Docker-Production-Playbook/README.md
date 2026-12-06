@@ -296,6 +296,10 @@ approval, service monitoring, backups or a full deployment platform.
 
 ## 12. Interview preparation
 
+अधिक विस्तृत beginner-to-expert theory और scenario-based answers के लिए अंतिम
+[Docker interview guide](../15-Docker-Interview-Questions-and-Answers/README.md)
+देखें.
+
 ### Beginner
 
 1. **What is a Docker image?**  

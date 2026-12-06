@@ -47,6 +47,24 @@ docker image history nginx:alpine
 docker stats --no-stream
 ```
 
+## Docker contexts और Engine API
+
+Docker CLI एक या अधिक Docker daemons से बात कर सकता है। Context में daemon
+endpoint और उससे जुड़ी connection settings होती हैं; गलत active context पर
+command चलाने से local की जगह remote host बदल सकता है.
+
+```sh
+docker context ls
+docker context show
+docker context inspect CONTEXT
+docker version
+```
+
+`CONTEXT` placeholder को सूची में दिख रहे context name से बदलें। किसी context
+को बदलने से पहले उसका endpoint और owner verify करें। CLI और SDKs, Docker Engine
+API के जरिए daemon को requests भेजते हैं; remote access को authenticated और
+encrypted रखें—daemon API को unauthenticated network पर expose न करें.
+
 ## Cleanup सावधानी
 
 पहले resources inspect करें, फिर केवल अपने lab resources हटाएँ:
@@ -78,3 +96,5 @@ image को रहने दें। दो commands से verify करे�
 - [Docker CLI reference](https://docs.docker.com/reference/cli/docker/)
 - [Run containers](https://docs.docker.com/engine/containers/run/)
 - [Container lifecycle](https://docs.docker.com/engine/containers/)
+- [Docker contexts](https://docs.docker.com/engine/manage-resources/contexts/)
+- [Docker Engine API](https://docs.docker.com/reference/api/engine/)

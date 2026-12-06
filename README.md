@@ -42,6 +42,7 @@ teacher/parent की मदद लें.
 | 12 | [Production and orchestration](./12-Production-Orchestration/README.md) | Deployment decisions, Docker Swarm and Kubernetes boundaries |
 | 13 | [Hands-on projects](./13-Docker-Projects/README.md) | Guided projects from a static site to a secure delivery pipeline |
 | 14 | [Docker production playbook](./14-Docker-Production-Playbook/README.md) | Hindi-first end-to-end lesson, production workflow and interview practice |
+| 15 | [Docker interview questions and answers](./15-Docker-Interview-Questions-and-Answers/README.md) | Fundamentals to expert-level theory and production scenarios |
 
 ### Suggested sequence
 
@@ -51,26 +52,38 @@ teacher/parent की मदद लें.
 3. Complete modules 08–12 before publishing or deploying anything.
 4. Finish the projects in order and write down the decisions, verification steps
    and cleanup performed.
+5. Use module 15 to revise concepts and practice explaining your decisions in
+   interview-style scenarios.
 
-## What this roadmap covers
+## Category-wise concept map
 
-- Docker Engine, Docker CLI, images, containers, registries and OCI concepts
-- Dockerfile instructions, BuildKit, cache, multi-stage and multi-platform builds
-- Container writable layers, volumes, bind mounts, networks and DNS
-- Compose application models, service discovery, startup dependencies and secrets
-- Security boundaries, non-root processes, rootless mode, scanning and supply chain
-- Logs, health checks, resource controls, troubleshooting and CI/CD
-- Practical project work with explicit acceptance criteria
+| Category | Concepts covered | Modules |
+|---|---|---|
+| Foundations and architecture | Docker Desktop/Engine, client and daemon, images, containers, OCI, namespaces, cgroups, isolation boundaries | 00–02 |
+| CLI and runtime | Resource lifecycle, commands, tags/digests, inspection, logs, Docker contexts and Engine API | 03 |
+| Image engineering | Dockerfile instructions, build context, `.dockerignore`, layers/cache, BuildKit, multi-stage and multi-platform builds, build secrets | 04 |
+| Storage and persistence | Writable layers, named/anonymous volumes, bind mounts, tmpfs, data lifecycle and cleanup | 05 |
+| Networking | Bridge, host, none and overlay networks, service DNS, port publishing and exposure boundaries | 06 |
+| Application composition | Compose services, configuration, profiles, dependencies, health checks, secrets, networks, volumes and lifecycle | 07 |
+| Distribution and supply chain | Registries, authentication, tags/digests, SBOM, provenance and build attestations | 08, 11 |
+| Container security | Least privilege, non-root users, capabilities, rootless mode, daemon access, secrets and image scanning | 09 |
+| Operations and reliability | Logs, events, health, resource constraints, troubleshooting, backup/restore and rollback | 10, 12 |
+| Delivery and platform choices | CI/CD, release controls, Compose, Swarm, Kubernetes boundaries, operational readiness | 11–12 |
+| Practice and interview readiness | Guided builds, multi-service design, secure delivery, production review, theory and scenario answers | 13–15 |
 
 Kubernetes is a separate orchestration platform; Docker images use standard OCI
 formats and can be used by Kubernetes, but Docker Engine is not Kubernetes.
+This curriculum covers the major Docker concepts in these categories; Docker
+adds and changes product features over time, so use the linked official
+documentation for current behavior and less-common options.
 
 ## Reference policy
 
-Commands and concepts are based on the official Docker documentation linked in
-each module. Documentation and supported image versions change over time. Check
-the current compatibility and release notes before adopting a version in a real
-environment. Examples are for learning, not a production security certification.
+Commands and concepts are based on authoritative documentation linked in each
+module and in the final interview guide. Documentation and supported image
+versions change over time. Check current compatibility and release notes before
+adopting a version in a real environment. Examples are for learning, not a
+production security certification.
 
 ## Contribution guide
 

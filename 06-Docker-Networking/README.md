@@ -19,6 +19,9 @@ communication कर सकते हैं; container IP को configuration �
 - **User-defined bridge:** Network के containers के लिए name-based discovery.
 - **Host/none:** अलग isolation trade-offs; use-case के अनुसार चुनें.
 - **Overlay:** Docker Swarm nodes के बीच multi-host networking.
+- **Macvlan/ipvlan:** खास network-integration जरूरतों के लिए drivers; इन्हें
+  चुनने से पहले host, switch और IP-addressing requirements समझें। Macvlan की
+  platform support सीमित है; अपने target host की official requirements देखें.
 - **Compose network:** Compose application services के लिए network lifecycle.
 
 ## Lab: user-defined network और DNS
@@ -63,4 +66,6 @@ Host-side `127.0.0.1` binding local development के लिए exposure सी
 
 - [Networking overview](https://docs.docker.com/engine/network/)
 - [Bridge network driver](https://docs.docker.com/engine/network/drivers/bridge/)
+- [Macvlan network driver](https://docs.docker.com/engine/network/drivers/macvlan/)
+- [IPvlan network driver](https://docs.docker.com/engine/network/drivers/ipvlan/)
 - [Compose networking](https://docs.docker.com/compose/how-tos/networking/)
