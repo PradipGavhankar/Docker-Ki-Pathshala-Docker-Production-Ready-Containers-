@@ -3,9 +3,9 @@
 > **सरल हिन्दी:** अपनी छोटी website को Docker image में रखो और उसे केवल अपने
 > computer पर खुलने वाले port से चलाकर देखो.
 
-**Professional English:** Build a small static website into an Nginx-based
-image, publish it on a loopback-only host port, and inspect the build context
-and image lifecycle.
+**Professional English:** Build a small static website into an unprivileged
+Nginx image, publish it on a loopback-only host port, and inspect the build
+context and image lifecycle.
 
 ## Goal
 
@@ -20,9 +20,14 @@ and image lifecycle.
 ## Build and run
 
 ```sh
-docker build --tag pathshala-static-site:dev .
+docker build --pull --tag pathshala-static-site:dev .
 docker run --rm --name pathshala-site \
-  -p 127.0.0.1:8080:80 pathshala-static-site:dev
+  --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=32m \
+  --cap-drop=ALL \
+  --security-opt no-new-privileges:true \
+  --memory=128m --cpus=0.5 --pids-limit=64 \
+  -p 127.0.0.1:8080:8080 pathshala-static-site:dev
 ```
 
 दूसरे terminal में `http://127.0.0.1:8080` खोलें या:
@@ -45,6 +50,10 @@ curl --fail http://127.0.0.1:8080/
 - Host port केवल loopback पर published हो.
 - Source change rebuild के बाद दिखाई दे.
 - Stop/remove के बाद image और container के बीच अंतर समझा सकें.
+
+यह local exercise है, production deployment का प्रमाण नहीं। Release pipeline
+में base image को approved digest से pin करें, scan/attest करें, और platform
+पर TLS, ingress, monitoring, rollout तथा rollback controls configure करें.
 
 ## Cleanup
 

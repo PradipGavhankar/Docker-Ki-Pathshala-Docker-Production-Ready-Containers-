@@ -1,0 +1,2 @@
+# Pin the direct runtime dependency; update it through review and vulnerability checks.
+psycopg[binary]==3.2.9

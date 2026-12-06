@@ -40,7 +40,7 @@ teacher/parent की मदद लें.
 | 10 | [Operations and troubleshooting](./10-Operations-Troubleshooting/README.md) | Health, logs, resource limits, debugging and cleanup |
 | 11 | [CI/CD](./11-CI-CD-with-GitHub-Actions/README.md) | Automated test, build, scan and publish workflow |
 | 12 | [Production and orchestration](./12-Production-Orchestration/README.md) | Deployment decisions, Docker Swarm and Kubernetes boundaries |
-| 13 | [Hands-on projects](./13-Docker-Projects/README.md) | Guided projects from a static site to a secure delivery pipeline |
+| 13 | [Hands-on projects](./13-Docker-Projects/README.md) | Ten Dockerfile projects covering APIs, builds, storage, networks and observability |
 | 14 | [Docker production playbook](./14-Docker-Production-Playbook/README.md) | Hindi-first end-to-end lesson, production workflow and interview practice |
 | 15 | [Docker interview questions and answers](./15-Docker-Interview-Questions-and-Answers/README.md) | Fundamentals to expert-level theory and production scenarios |
 

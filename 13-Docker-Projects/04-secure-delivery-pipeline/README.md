@@ -13,6 +13,25 @@ Create a CI pipeline that tests an application, builds its image, scans/policies
 the artifact and publishes only approved releases. Use GitHub Actions or another
 approved CI platform and a registry you control.
 
+This folder contains a dependency-free HTTP sample (`/` and `/healthz`) and a
+commented Dockerfile for exercising the build and image-review stages locally.
+
+## Build and run the sample
+
+```sh
+docker build --pull --tag pathshala-release-demo:dev .
+docker run --rm --name pathshala-release-demo \
+  --read-only \
+  --cap-drop=ALL \
+  --security-opt no-new-privileges:true \
+  --memory=128m --cpus=0.5 --pids-limit=64 \
+  -p 127.0.0.1:8082:8080 pathshala-release-demo:dev
+```
+
+In another terminal, check `http://127.0.0.1:8082/healthz` and inspect the
+container health and logs. The endpoint and image are learning fixtures; they
+are not a complete CI system or a production service.
+
 ## Pipeline requirements
 
 1. Run lint/tests before building the release artifact.
@@ -38,6 +57,11 @@ approved CI platform and a registry you control.
 Do not treat a successful image build or a clean scan as proof that an
 application is secure. Review runtime configuration, provenance, operational
 controls and residual risks.
+
+For production, have CI supply an approved base-image digest, build from a
+protected source revision, publish only after policy gates pass, and promote the
+same reviewed digest through environments. Do not store credentials in this
+directory or in Docker build arguments.
 
 ### Official reading
 

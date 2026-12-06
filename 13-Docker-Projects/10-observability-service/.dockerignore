@@ -1,0 +1,12 @@
+# Do not send repository history, local secrets, or build output to the builder.
+.git
+.env
+.env.*
+secrets/
+bin/
+dist/
+coverage/
+
+# The runtime needs only the Go module file and application source.
+README.md
+.DS_Store

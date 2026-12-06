@@ -1,0 +1,4 @@
+# Local-only Compose secret material must never be committed.
+secrets/
+__pycache__/
+*.py[cod]

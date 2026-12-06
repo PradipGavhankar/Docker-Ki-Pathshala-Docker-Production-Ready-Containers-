@@ -1,0 +1,108 @@
+services:
+  db:
+    image: "${POSTGRES_IMAGE:-postgres:17-alpine}"
+    environment:
+      POSTGRES_DB: pathshala
+      POSTGRES_USER: pathshala
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - database-data:/var/lib/postgresql/data
+    networks:
+      - backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=$$POSTGRES_USER --dbname=$$POSTGRES_DB"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  migrate:
+    build: .
+    command: ["python", "-m", "app", "migrate"]
+    environment:
+      DB_HOST: db
+      DB_NAME: pathshala
+      DB_USER: pathshala
+    secrets:
+      - db_password
+    networks:
+      - backend
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  api:
+    build: .
+    environment:
+      DB_HOST: db
+      DB_NAME: pathshala
+      DB_USER: pathshala
+    secrets:
+      - db_password
+    ports:
+      - "127.0.0.1:8081:8000"
+    networks:
+      - backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  backend:
+    internal: true
+
+volumes:
+  database-data:
+
+secrets:
+  db_password:
+    file: ./secrets/db_password

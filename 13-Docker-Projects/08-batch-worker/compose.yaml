@@ -1,0 +1,27 @@
+services:
+  worker:
+    build: .
+    init: true
+    read_only: true
+    network_mode: none
+    volumes:
+      - ./input:/input:ro
+      - reports:/output
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 32
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  reports:

@@ -1,0 +1,14 @@
+# Keep repository history and local configuration out of the build context.
+.git
+.env
+.env.*
+secrets/
+
+# Ignore Python-generated files and test caches.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Documentation is not required by the runtime image.
+README.md
+.DS_Store

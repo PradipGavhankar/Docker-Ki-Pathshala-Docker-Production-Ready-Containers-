@@ -1,0 +1,14 @@
+# Never send local credentials or repository history to the builder.
+.git
+.env
+.env.*
+secrets/
+
+# Exclude generated Python and test artifacts from the build context.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Keep documentation and local tooling out of the application image.
+README.md
+.DS_Store

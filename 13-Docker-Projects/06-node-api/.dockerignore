@@ -1,0 +1,14 @@
+# Exclude source-control metadata and developer-only files.
+.git
+.env
+.env.*
+secrets/
+
+# Do not send local dependencies, test output, or coverage into the build.
+node_modules/
+coverage/
+npm-debug.log*
+
+# Keep documentation and OS metadata out of the runtime image.
+README.md
+.DS_Store

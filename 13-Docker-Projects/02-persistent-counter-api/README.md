@@ -1,17 +1,20 @@
 # Project 02 — Persistent counter API
 
-> **सरल हिन्दी:** एक छोटी API चलाओ, उसका counter named volume में बचाओ, और
+> **सरल हिन्दी:** एक छोटी API चलाओ, उसका counter SQLite database और named volume में बचाओ, और
 > देखो कि नया container बनाने पर data कैसे बचा रहता है.
 
 **Professional English:** Build a small Python HTTP service and run it with
 Compose using a non-root identity, read-only root filesystem, health check, and
-persistent named volume.
+persistent named volume. SQLite transactions make increments safe across
+concurrent requests to this single instance.
 
 ## Goal
 
 Build a small Python HTTP service with no third-party packages. Run it with
-Compose, serve a health endpoint, persist a request counter in a named volume,
-and keep the process non-root with a read-only container filesystem.
+Compose, serve a database-backed health endpoint, persist a request counter in
+a named volume, and keep the process non-root with a read-only container
+filesystem. This is a single-instance teaching project; use a managed database
+and tested backup/restore for production or multi-replica workloads.
 
 ## Run
 
@@ -44,6 +47,8 @@ ready to discard the lab's persisted counter.
 - `docker compose logs` for stdout/stderr.
 - `docker inspect` for user, read-only root filesystem and mounts.
 - `docker compose config` for the rendered Compose model.
+- SQLite is suitable for this single-instance demonstration, not shared
+  multi-replica writes or high-availability database service.
 
 ## Challenges
 

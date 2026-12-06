@@ -1,55 +1,61 @@
-# Project 03 — Multi-service application design
+# Project 03 — Multi-service PostgreSQL application
 
 > **सरल हिन्दी:** API और database दो अलग services हैं। उन्हें एक private
 > network पर नाम से बात कराओ और database का data सुरक्षित रखो.
 
-**Professional English:** Design a Compose application with an API and
-database, service-name discovery, health-aware startup, persistent data, and a
-tested backup and restore process.
+**Professional English:** Build a Compose application with an API, PostgreSQL,
+service-name discovery, health-aware startup, a one-off migration job, secret
+files, and persistent database storage.
 
 ## Goal
 
-Design and run an application API with a database using Compose. This is a
-guided build brief: select a maintained API/database stack you understand, then
-implement the acceptance criteria rather than copying an unreviewed deployment
-recipe.
+Run a small counter API backed by PostgreSQL. The API and database communicate
+on an internal network; only the API port is published to host loopback.
 
-## Required design
+## Prepare a local-only secret
 
-- Two services: an API and a database, on a user-defined Compose network.
-- API connects to the database using the service name and container port—not a
-  hard-coded IP or published database port.
-- Database data uses a named volume and survives API/database container
-  recreation.
-- Readiness is handled with a database health check plus application retry
-  behavior; `depends_on` alone is not application-level resilience.
-- Credentials are not committed, placed in Dockerfile `ARG`/`ENV`, or printed
-  into logs. Use Compose secrets for a local lab where supported, or an approved
-  external secrets manager for the target environment.
-- Publish only the API port needed for local testing, bound to loopback.
-- Define backup, restore, schema migration and data deletion behavior.
+Provision `secrets/db_password` using a local secret manager or a throwaway
+development password. The directory is ignored by Git and excluded from the
+build context. Never use a real or production credential in this exercise.
 
-## Suggested build sequence
+## Build and run
 
-1. Start the database alone and verify its health.
-2. Add the API and test service-name DNS and connection failure/retry behavior.
-3. Recreate containers and verify persistent data.
-4. Test invalid credentials, unavailable database, and a clean restore.
-5. Inspect effective Compose config, ports, networks, mounts and container user.
+```sh
+docker compose config
+docker compose up --build --detach
+docker compose ps
+curl --fail http://127.0.0.1:8081/healthz
+curl --fail http://127.0.0.1:8081/
+curl --fail http://127.0.0.1:8081/api/visits
+```
 
-## Acceptance criteria
+The migration job creates the small demonstration schema before the API starts.
+`depends_on` health/completion conditions improve startup order; the API still
+handles temporary database failures. The database has no published host port.
 
-- App/API can be used from the host without exposing the database port.
-- API-to-database communication uses Compose service discovery.
-- Data remains after container recreation and after `docker compose down`.
-- Backup can be restored in a disposable lab and verified.
-- Secrets and production endpoints are absent from Git.
+## What to inspect
+
+- Confirm only the API port is published and both services use the private
+  `backend` network.
+- Inspect container users, health, resource limits, logs, mounted secret and
+  named database volume.
+- Recreate the API and verify the counter remains in PostgreSQL.
+- In a disposable copy, test an invalid secret and an unavailable database.
+- Practice a backup/restore with disposable data before changing volumes.
 
 ## Cleanup
 
-Check `docker compose ps` and volume names. `docker compose down` preserves named
-volumes; deleting a volume destroys its data. Run destructive cleanup only for
-this disposable project after verifying the exact project volume.
+This keeps the named database volume. Before removing it, inspect the exact
+project volume and confirm the data is disposable or backed up. Remove the local
+secret file separately using your approved secret-handling process.
+
+## Production boundary
+
+This Compose project is a single-host learning example, not a production
+database service. For enterprise deployment, use an approved managed database
+or supported HA design, external secret management, tested backups/restores,
+schema migration controls, immutable image digests, scanning, monitoring, and a
+reviewed availability/rollback plan.
 
 ### Official reading
 
@@ -57,3 +63,5 @@ this disposable project after verifying the exact project volume.
 - [Compose secrets](https://docs.docker.com/compose/how-tos/use-secrets/)
 - [Compose startup order](https://docs.docker.com/compose/how-tos/startup-order/)
 - [Docker volumes](https://docs.docker.com/engine/storage/volumes/)
+- [Docker build secrets](https://docs.docker.com/build/building/secrets/)
+- [Docker build best practices](https://docs.docker.com/build/building/best-practices/)

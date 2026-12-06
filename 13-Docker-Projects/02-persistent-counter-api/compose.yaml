@@ -1,6 +1,9 @@
 services:
   app:
     build: .
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 15s
     environment:
       APP_MESSAGE: Hello from the Compose app!
     ports:
@@ -12,6 +15,17 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+    pids_limit: 64
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - app-data:/data
     healthcheck:

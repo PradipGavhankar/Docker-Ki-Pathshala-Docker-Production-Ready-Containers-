@@ -1,0 +1,10 @@
+# This image only needs its Nginx configuration.
+.git
+.env
+.env.*
+secrets/
+
+# Ignore local tool output and documentation.
+node_modules/
+README.md
+.DS_Store

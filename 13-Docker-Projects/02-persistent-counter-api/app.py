@@ -1,46 +1,66 @@
 import json
+import logging
 import os
+import signal
+import sqlite3
+import threading
+from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Lock
 
 
-DATA_FILE = Path(os.environ.get("DATA_DIR", "/data")) / "visits.txt"
+DATABASE_FILE = Path(os.environ.get("DATA_DIR", "/data")) / "visits.sqlite3"
 MESSAGE = os.environ.get("APP_MESSAGE", "Hello from Docker Ki Pathshala!")
-counter_lock = Lock()
+
+
+def connect_database():
+    connection = sqlite3.connect(DATABASE_FILE, timeout=5)
+    connection.execute("PRAGMA busy_timeout = 5000")
+    return connection
+
+
+def initialize_database():
+    DATABASE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with closing(connect_database()) as connection, connection:
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS visits "
+            "(id INTEGER PRIMARY KEY CHECK (id = 1), count INTEGER NOT NULL)"
+        )
+        connection.execute(
+            "INSERT OR IGNORE INTO visits (id, count) VALUES (1, 0)"
+        )
 
 
 def read_visits():
-    with counter_lock:
-        return int(DATA_FILE.read_text().strip()) if DATA_FILE.exists() else 0
+    with closing(connect_database()) as connection, connection:
+        row = connection.execute("SELECT count FROM visits WHERE id = 1").fetchone()
+        return row[0]
 
 
 def increment_visits():
-    DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with counter_lock:
-        visits = int(DATA_FILE.read_text().strip()) if DATA_FILE.exists() else 0
-        visits += 1
-        DATA_FILE.write_text(f"{visits}\n")
-        return visits
+    with closing(connect_database()) as connection, connection:
+        connection.execute("UPDATE visits SET count = count + 1 WHERE id = 1")
+        row = connection.execute("SELECT count FROM visits WHERE id = 1").fetchone()
+        return row[0]
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/healthz":
-            self.respond(200, {"status": "ok"})
-            return
-
-        if self.path == "/api/visits":
-            visits = read_visits()
-            self.respond(200, {"visits": visits})
-            return
-
-        if self.path == "/":
-            visits = increment_visits()
-            self.respond(200, {"message": MESSAGE, "visits": visits})
-            return
-
-        self.respond(404, {"error": "not found"})
+        path = self.path.split("?", 1)[0]
+        try:
+            if path == "/healthz":
+                with closing(connect_database()) as connection:
+                    connection.execute("SELECT 1")
+                self.respond(200, {"status": "ok"})
+            elif path == "/api/visits":
+                self.respond(200, {"visits": read_visits()})
+            elif path == "/":
+                self.respond(200, {"message": MESSAGE, "visits": increment_visits()})
+            else:
+                self.respond(404, {"error": "not found"})
+        except sqlite3.Error:
+            logging.exception("Request failed while accessing the counter database")
+            self.respond(503, {"error": "storage unavailable"})
 
     def respond(self, status, payload):
         body = json.dumps(payload).encode()
@@ -51,10 +71,22 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def log_message(self, format_string, *args):
-        print("%s - %s" % (self.address_string(), format_string % args), flush=True)
+        status = args[1] if len(args) > 1 else "-"
+        path = self.path.split("?", 1)[0]
+        print(f"{self.address_string()} {self.command} {path} {status}", flush=True)
 
 
 if __name__ == "__main__":
+    initialize_database()
     server = ThreadingHTTPServer(("0.0.0.0", 8000), Handler)
+
+    def request_shutdown(_signum, _frame):
+        threading.Thread(target=server.shutdown, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, request_shutdown)
+    signal.signal(signal.SIGINT, request_shutdown)
     print("Serving on 0.0.0.0:8000", flush=True)
-    server.serve_forever()
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()

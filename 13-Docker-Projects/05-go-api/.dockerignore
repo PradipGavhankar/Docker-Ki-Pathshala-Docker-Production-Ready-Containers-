@@ -1,0 +1,14 @@
+# Keep source control metadata and local environment files out of the build.
+.git
+.env
+.env.*
+secrets/
+
+# Ignore local Go build outputs.
+bin/
+dist/
+coverage/
+
+# Documentation and editor files are not runtime inputs.
+README.md
+.DS_Store

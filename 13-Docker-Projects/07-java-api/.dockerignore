@@ -1,0 +1,11 @@
+# Exclude repository state, local secrets, and generated build output.
+.git
+.env
+.env.*
+secrets/
+target/
+*.class
+
+# Documentation and operating-system metadata are not application inputs.
+README.md
+.DS_Store
