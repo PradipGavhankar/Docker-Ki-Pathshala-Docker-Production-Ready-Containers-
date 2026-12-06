@@ -1,0 +1,52 @@
+# Project 01 — Containerized static site
+
+> **सरल हिन्दी:** अपनी छोटी website को Docker image में रखो और उसे केवल अपने
+> computer पर खुलने वाले port से चलाकर देखो.
+
+**Professional English:** Build a small static website into an Nginx-based
+image, publish it on a loopback-only host port, and inspect the build context
+and image lifecycle.
+
+## Goal
+
+एक छोटी static website को Nginx image में package करना, local port पर चलाना,
+और build context/image behavior समझना.
+
+## Files
+
+इस folder का `site/index.html` page content है; `Dockerfile` इसे Nginx web root
+में copy करता है और `.dockerignore` अनावश्यक build-context files रोकता है.
+
+## Build and run
+
+```sh
+docker build --tag pathshala-static-site:dev .
+docker run --rm --name pathshala-site \
+  -p 127.0.0.1:8080:80 pathshala-static-site:dev
+```
+
+दूसरे terminal में `http://127.0.0.1:8080` खोलें या:
+
+```sh
+curl --fail http://127.0.0.1:8080/
+```
+
+## Challenges
+
+- HTML में अपना message जोड़ें और image rebuild करें.
+- `.dockerignore` में `.git` और local editor files ignore करें.
+- `docker image history` और `docker image inspect` देखें.
+- Container को `--read-only` के साथ चलाने का प्रयास करें; यदि Nginx को
+  temporary writable paths चाहिएँ तो सही tmpfs mounts का अध्ययन करें.
+
+## Acceptance criteria
+
+- Build local context से सफल हो और page browser/curl में खुले.
+- Host port केवल loopback पर published हो.
+- Source change rebuild के बाद दिखाई दे.
+- Stop/remove के बाद image और container के बीच अंतर समझा सकें.
+
+## Cleanup
+
+Foreground container को `Ctrl+C` से रोकें। `--rm` के कारण container हट जाता
+है; image को जानबूझकर रखना या हटाना आपका निर्णय है.

@@ -1,0 +1,66 @@
+# 06 — Container networking
+
+> **Simple words:** Network containers के बीच सड़क जैसा है। Port वह दरवाज़ा है
+> जिससे बाहर का browser app तक पहुँच सकता है.
+
+**Professional English:** Docker networks provide connectivity and name
+resolution between containers. Publishing a port creates a host-to-container
+path; its bind address and surrounding firewall determine who can reach it.
+
+Containers networks के माध्यम से एक-दूसरे और बाहरी services से communicate
+करते हैं। User-defined bridge networks में Compose/service DNS नाम से
+communication कर सकते हैं; container IP को configuration में hard-code न करें.
+
+## मुख्य विचार
+
+- **Port publishing:** Host port को container port से map करना; exposure का
+  असर host interface/bind address पर निर्भर करता है.
+- **Bridge:** Single Docker host पर सामान्य isolation/networking विकल्प.
+- **User-defined bridge:** Network के containers के लिए name-based discovery.
+- **Host/none:** अलग isolation trade-offs; use-case के अनुसार चुनें.
+- **Overlay:** Docker Swarm nodes के बीच multi-host networking.
+- **Compose network:** Compose application services के लिए network lifecycle.
+
+## Lab: user-defined network और DNS
+
+```sh
+docker network create pathshala-net
+docker run -d --name site --network pathshala-net nginx:alpine
+docker run --rm --network pathshala-net busybox:1.36 \
+  wget -qO- http://site
+docker network inspect pathshala-net
+docker rm -f site
+docker network rm pathshala-net
+```
+
+इस lab में host port publish नहीं हुआ; दूसरा container Docker network के अंदर
+`site` नाम से जुड़ा। Production में image tags को reviewed versions से बदलें.
+
+## Compose exposure समझें
+
+```yaml
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:8080:80"
+```
+
+Host-side `127.0.0.1` binding local development के लिए exposure सीमित करती है।
+इसे हटाने या `0.0.0.0` पर bind करने का network/security प्रभाव पहले समझें.
+
+### Troubleshooting prompts
+
+1. क्या दोनों services एक साझा user-defined network पर हैं?
+2. क्या app service name और container port इस्तेमाल कर रही है?
+3. क्या host port पहले से उपयोग में है?
+4. क्या firewall/host routing request रोक रही है?
+
+**छोटा अभ्यास:** अपने उत्तरों में बताएं कि lab में `site` नाम क्यों काम करता
+है, जबकि container का IP address याद रखने की जरूरत नहीं पड़ती.
+
+### Official reading
+
+- [Networking overview](https://docs.docker.com/engine/network/)
+- [Bridge network driver](https://docs.docker.com/engine/network/drivers/bridge/)
+- [Compose networking](https://docs.docker.com/compose/how-tos/networking/)
