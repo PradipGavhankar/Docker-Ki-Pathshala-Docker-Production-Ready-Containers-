@@ -12,21 +12,28 @@ files, and persistent database storage.
 Run a small counter API backed by PostgreSQL. The API and database communicate
 on an internal network; only the API port is published to host loopback.
 
-## Prepare a local-only secret
+## Provide a local-only secret
 
-Provision `secrets/db_password` using a local secret manager or a throwaway
-development password. The directory is ignored by Git and excluded from the
-build context. Never use a real or production credential in this exercise.
+Compose reads `DB_PASSWORD` from the host environment and mounts it only into
+the database and API containers as `/run/secrets/db_password`. For this
+single-host lab, provide a disposable value through a local secret manager or
+an interactive shell prompt; do not put it in a tracked file, command line,
+Dockerfile, or committed `.env`. Compose environment-sourced secrets are not
+supported by `docker stack deploy`; production deployments should use the
+platform's approved secret manager and delivery mechanism.
 
 ## Build and run
 
-```sh
+```bash
+read -rsp 'Disposable local database password: ' DB_PASSWORD
+export DB_PASSWORD
 docker compose config
 docker compose up --build --detach
 docker compose ps
 curl --fail http://127.0.0.1:8081/healthz
 curl --fail http://127.0.0.1:8081/
 curl --fail http://127.0.0.1:8081/api/visits
+unset DB_PASSWORD
 ```
 
 The migration job creates the small demonstration schema before the API starts.
@@ -46,8 +53,8 @@ handles temporary database failures. The database has no published host port.
 ## Cleanup
 
 This keeps the named database volume. Before removing it, inspect the exact
-project volume and confirm the data is disposable or backed up. Remove the local
-secret file separately using your approved secret-handling process.
+project volume and confirm the data is disposable or backed up. Unset the
+environment variable after the Compose commands complete.
 
 ## Production boundary
 

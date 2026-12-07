@@ -15,12 +15,12 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    pids_limit: 64
     deploy:
       resources:
         limits:
           cpus: "0.50"
           memory: 128M
+          pids: 64
     logging:
       driver: local
       options:
