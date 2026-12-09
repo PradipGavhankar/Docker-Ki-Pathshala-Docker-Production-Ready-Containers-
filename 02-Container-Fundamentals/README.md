@@ -98,3 +98,8 @@ Container हटाने के बाद image की ID फिर देख�
 - [What is a container?](https://docs.docker.com/learn/content/what-is-a-container/)
 - [Namespaces and cgroups security overview](https://docs.docker.com/engine/security/)
 - [Open Container Initiative](https://opencontainers.org/)
+
+### 📌 Author
+[](https://github.com/PradipGavhankar/Apna-DevOps-Roadmap-Terraform-se-Ansible-tak/blob/main/02-Terraform-PreRequisites-Basics-%E0%A4%9F%E0%A5%87%E0%A4%B0%E0%A5%87%E0%A4%AB%E0%A5%89%E0%A4%B0%E0%A5%8D%E0%A4%AE-%E0%A4%AC%E0%A5%87%E0%A4%B8%E0%A4%BF%E0%A4%95%E0%A5%8D%E0%A4%B8/README.md#-author)
+**Pradip Gavhankar**
+*DevOps | Cloud | DevSecOps | FinOps Learning Journey*
