@@ -230,17 +230,42 @@ them as Datadog’s proprietary implementation.
 
 ## Screenshots and diagrams (“Snaps”)
 
-Organize screenshots and diagrams under `Snaps`, preferably by module. Give
-each image a useful filename and include a caption, alt text, and a reference
-from the lesson that uses it.
+Make the learning repository visual and easy to follow. Treat `Snaps` as a
+maintained visual-learning library, not a folder of unrelated images.
 
-Use only screenshots supplied by me or captured from an authorized Datadog
-environment. Do not invent screenshots or misrepresent mockups as actual
-Datadog UI. Do not access or modify any external Datadog organization.
-
-If screenshots cannot be captured, add a clearly labeled capture checklist
-that specifies the screen, what it should demonstrate, and where it belongs.
-Do not leave broken image links.
+- Organize visuals into descriptive subfolders by learning module (for
+  example, `Snaps/02-Agent/`, `Snaps/05-Monitors/`, and `Snaps/07-APM/`).
+- Plan at least one useful visual for every major module. Prefer a real,
+  relevant screenshot when an authorized Datadog environment is available;
+  otherwise create an original explanatory diagram, flowchart, or chart from
+  synthetic data.
+- Prioritize visuals that teach something: telemetry flow, Agent architecture,
+  tag/cardinality design, dashboard anatomy, monitor evaluation, log pipeline,
+  trace-to-log correlation, SLO/error-budget calculation, Kubernetes
+  observability, API pagination, Terraform workflow, and access-control
+  relationships.
+- Use screenshots only when supplied by me or captured from an authorized
+  Datadog demo environment. Do not invent screenshots, copy screenshots from
+  unrelated sources, or present a mockup or diagram as real Datadog UI.
+- Never access or modify an external Datadog organization to obtain visuals.
+  Use synthetic, fictitious, or sanitized data. Remove or obscure API keys,
+  account identifiers, hostnames, email addresses, customer data, and other
+  sensitive details before saving a screenshot.
+- For each visual, use a descriptive filename and provide a caption, useful
+  alt text, source/type (actual UI screenshot, original diagram, or synthetic
+  chart), and a reference from the relevant lesson. For actual UI screenshots,
+  also note the product area and capture date when known.
+- Keep diagrams legible, with consistent colors, labels, and typography.
+  Use Mermaid or another text-based diagram format when practical so diagrams
+  remain editable and reviewable. Do not use decorative visuals that add no
+  learning value.
+- Add `Snaps/README.md` as a visual index. Include a table mapping each
+  module to its visual, purpose, source/type, and status (available or still
+  needs authorized capture).
+- Add a screenshot-capture checklist for any real UI views that cannot be
+  captured. Specify the exact screen or workflow, what it should demonstrate,
+  safe sample data to use, and the intended file path. Do not leave broken
+  image links; link to the checklist until the image exists.
 
 ## Hands-on projects
 
